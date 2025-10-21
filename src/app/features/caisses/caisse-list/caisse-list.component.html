@@ -1,0 +1,142 @@
+<div class="caisse-container">
+  <!-- Toast pour les notifications -->
+  <p-toast></p-toast>
+  
+  <!-- Confirmation dialog -->
+  <p-confirmDialog></p-confirmDialog>
+
+  <!-- En-tête -->
+  <div class="caisse-header">
+    <div>
+      <h1 class="page-title">Gestion des caisses</h1>
+      <p class="page-subtitle">Transactions et clôtures du jour</p>
+    </div>
+    <button 
+      label="Clôturer la caisse du jour" 
+      class="btn btn-danger"
+      data-bs-toggle="modal" data-bs-target="#clotureModal"
+      (click)="confirmCloture()">
+        Clôturer la caisse du jour
+    </button>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="stats-grid">
+    <p-card *ngFor="let stat of stats" class="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon" [style.background-color]="stat.iconColor + '20'">
+          <i [class]="stat.icon" [style.color]="stat.iconColor"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-title">{{ stat.label }}</span>
+          <h2 class="stat-value">{{ stat.value }}</h2>
+          <div class="stat-subtitle" *ngIf="stat.subtitle">
+            <i 
+              class="pi" 
+              *ngIf="stat.trendType === 'up' || stat.trendType === 'down'"
+              [class.pi-arrow-up]="stat.trendType === 'up'"
+              [class.pi-arrow-down]="stat.trendType === 'down'"
+              [style.color]="stat.trendType === 'up' ? '#10b981' : '#ef4444'">
+            </i>
+            <span [style.color]="stat.trendType === 'up' ? '#10b981' : stat.trendType === 'down' ? '#ef4444' : '#6b7280'">
+              {{ stat.subtitle }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- Méthodes de paiement et Promotions -->
+  <div class="content-grid">
+    <!-- Méthodes de paiement -->
+    <p-card class="payment-card">
+      <div>
+        <div class="card-header">
+          <h3 class="card-title">Méthodes de paiement</h3>
+          <p class="card-subtitle">Répartition des paiements aujourd'hui</p>
+        </div>
+        </div>
+        <div class="payment-methods-list">
+            <div *ngFor="let method of paymentMethods" class="payment-method-item">
+            <div class="method-info">
+                <div class="method-icon" [style.background-color]="method.iconColor + '20'">
+                <i [class]="method.icon" [style.color]="method.iconColor"></i>
+                </div>
+                <div class="method-details">
+                <span class="method-name">{{ method.name }}</span>
+                <span class="method-transactions">{{ method.transactions }} transactions</span>
+                </div>
+            </div>
+            <div class="method-amount">
+                <span class="amount">{{ formatCurrency(method.montant) }}</span>
+                <span class="percentage">{{ method.percentage }}%</span>
+            </div>
+            </div>
+        </div>
+    </p-card>
+  </div>
+
+  <div class="transactions-card">
+  <div class="header">
+    <h2>Transactions récentes</h2>
+    <p>Dernières ventes enregistrées</p>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>N° Transaction</th>
+          <th>Heure</th>
+          <th>Articles</th>
+          <th>Montant</th>
+          <th>Méthode</th>
+          <th>Caissier</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of transactions">
+          <td>{{ t.id }}</td>
+          <td>{{ t.time }}</td>
+          <td>{{ t.items }}</td>
+          <td>{{ t.amount }} FCFA </td>
+          <td>
+            <div class="method">
+              <i
+                class="pi"
+                [ngClass]="{
+                  'pi-credit-card': t.method === 'CB',
+                  'pi-wallet': t.method === 'Espèces',
+                  'pi-mobile': t.method === 'Mobile'
+                }"
+              ></i>
+              {{ t.method }}
+            </div>
+          </td>
+          <td>{{ t.cashier }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="modal fade" id="clotureModal" tabindex="-1" aria-labelledby="ajouterProduitLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-2 shadow-sm rounded-4">
+            <div class="modal-header border-0">
+                <div>
+                <h5 class="modal-title fw-semibold" id="ajouterProduitLabel">Clôturer la caisse</h5>
+                <small class="text-secondary">Voulez-vous vraiment clôturer cette caisse ?</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger rounded-3">Clôturer la caisse</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+</div>

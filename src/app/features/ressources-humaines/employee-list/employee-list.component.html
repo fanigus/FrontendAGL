@@ -1,0 +1,432 @@
+<div class="rh-container">
+
+  <!-- Toast Bootstrap -->
+  <div class="toast-container position-fixed top-0 end-0 p-3">
+    <div *ngIf="showToast" class="toast show align-items-center text-bg-primary border-0" role="alert">
+      <div class="d-flex">
+        <div class="toast-body">
+          {{ toastMessage }}
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="showToast=false"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- En-tête -->
+  <div class="rh-header">
+    <div>
+      <h1 class="page-title">Ressources humaines</h1>
+      <p class="page-subtitle">Gestion des employés et plannings</p>
+    </div>
+    <div class="header-buttons">
+      <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#demandeCongeModal">Demande de congé</button>
+      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#employeeModal">Ajouter un employé</button>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="stats-grid">
+    <div class="card stat-card" *ngFor="let stat of stats">
+      <div class="card-body stat-content">
+        <div class="stat-icon" [style.background-color]="stat.iconColor + '20'">
+          <i [class]="stat.icon" [style.color]="stat.iconColor"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-title">{{ stat.label }}</span>
+          <h2 class="stat-value">{{ stat.value }}</h2>
+          <div class="stat-subtitle" *ngIf="stat.subtitle">{{ stat.subtitle }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Départements et congés -->
+  <div class="departments-conges-grid">
+    
+    <!-- Départements -->
+    <div class="card departments-card">
+      <div class="card-header">
+        <h3 class="card-title mb-0">Départements</h3>
+      </div>
+      <div class="departments-list list-group list-group-flush">
+        <div *ngFor="let dept of departments"
+          class="list-group-item department-item"
+          [class.active]="selectedDepartment === dept.nom"
+          (click)="filterByDepartment(dept.nom)">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="department-info d-flex align-items-center gap-2">
+              <i [class]="dept.icon" [style.color]="dept.couleur"></i>
+              <div class="department-details">
+                <span class="department-name">{{ dept.nom }}</span>
+                <small class="text-muted">{{ dept.responsable }}</small>
+              </div>
+            </div>
+            <span class="badge bg-secondary">{{ dept.employesCount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demandes de congé -->
+    <div class="card conges-card">
+      <div class="card-header">
+        <h3 class="card-title mb-0">Demandes de congé</h3>
+      </div>
+      <div class="conges-list list-group list-group-flush">
+        <div *ngFor="let request of congeRequests" class="list-group-item conge-item">
+          <div class="conge-info">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong>{{ request.employe }}</strong>
+              <span class="badge bg-info text-dark">{{ request.type }}</span>
+            </div>
+            <small class="text-muted">
+              {{ formatDate(request.dateDebut) }} - {{ formatDate(request.dateFin) }} ({{ request.nbJours }} jours)
+            </small>
+            <div *ngIf="request.motif" class="text-muted fst-italic">{{ request.motif }}</div>
+          </div>
+          <div class="conge-actions">
+            <span class="badge"
+                  [ngClass]="{
+                    'bg-warning': request.statut === 'En attente',
+                    'bg-success': request.statut === 'Approuvé',
+                    'bg-danger': request.statut === 'Refusé'
+                  }">
+              {{ request.statut }}
+            </span>
+            <div *ngIf="request.statut === 'En attente'" class="action-buttons">
+              <button class="btn btn-success btn-sm" (click)="approveCongeRequest(request)">
+                <i class="icon ion-ios-checkmark"></i>
+              </button>
+              <button class="btn btn-danger btn-sm" (click)="rejectCongeRequest(request)">
+                <i class="icon ion-ios-close"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="congeRequests.length === 0" class="text-center py-4 text-muted">
+          <i class="bi bi-inbox fs-3"></i>
+          <p>Aucune demande de congé</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des employés -->
+  <div class="card employees-card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h3 class="card-title mb-1">Liste des employés</h3>
+        <p class="card-subtitle text-muted mb-0">{{ filteredEmployees.length }} employé(s)</p>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <div class="input-group">
+          <input type="text" class="form-control" placeholder="Rechercher..." [(ngModel)]="searchText" (input)="onSearchChange()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Employé</th>
+            <th>Poste</th>
+            <th>Département</th>
+            <th>Email</th>
+            <th>Téléphone</th>
+            <th>Date d'embauche</th>
+            <th>Heures/mois</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let employee of filteredEmployees">
+            <td>{{ employee.prenom }} {{ employee.nom }}</td>
+            <td>{{ employee.poste }}</td>
+            <td>{{ employee.departement }}</td>
+            <td><a [href]="'mailto:' + employee.email" class="text-primary text-decoration-none">{{ employee.email }}</a></td>
+            <td><a [href]="'tel:' + employee.telephone" class="text-primary text-decoration-none">{{ employee.telephone }}</a></td>
+            <td>{{ formatDate(employee.dateEmbauche) }}</td>
+            <td><span class="badge bg-light text-primary">{{ employee.heuresTravaillees }}h</span></td>
+            <td>
+              <span class="badge"
+                [ngClass]="{
+                  'bg-success': employee.statut === 'Présent',
+                  'bg-warning': employee.statut === 'En congé',
+                  'bg-danger': employee.statut === 'Absent',
+                  'bg-info': employee.statut === 'Arrêt maladie'
+                }">
+                {{ employee.statut }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#patchProduitModal">
+                  <i class="pi pi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteProduitModal">
+                  <i class="icon ion-ios-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredEmployees.length === 0">
+            <td colspan="9" class="text-center text-muted py-4">Aucun employé trouvé.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal : Ajouter / Modifier un employé -->
+  <div class="modal fade" id="employeeModal" tabindex="-1" aria-labelledby="ajouterEmployeLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-2 shadow-sm rounded-4">
+        <div class="modal-header border-0">
+            <div>
+            <h5 class="modal-title fw-semibold" id="ajouterEmployeLabel">Ajouter un nouvel employé</h5>
+            <small class="text-secondary">Remplissez les informations de l'employé</small>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+
+        <div class="modal-body">
+            <form>
+            <div class="row g-3">
+
+                <!-- Prénom -->
+                <div class="col-md-6">
+                <label class="form-label">Prénom</label>
+                <input type="text" class="form-control" placeholder="Ex: Marie">
+                </div>
+
+                <!-- Nom -->
+                <div class="col-md-6">
+                <label class="form-label">Nom</label>
+                <input type="text" class="form-control" placeholder="Ex: Dupont">
+                </div>
+
+                <!-- Poste -->
+                <div class="col-md-12">
+                <label class="form-label">Poste</label>
+                <select class="form-select">
+                    <option selected disabled>Sélectionner un poste</option>
+                    <option>Caissier</option>
+                    <option>Magasinier</option>
+                    <option>Responsable</option>
+                </select>
+                </div>
+
+                <!-- Email -->
+                <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" placeholder="exemple@supermarche.fr">
+                </div>
+
+                <!-- Téléphone -->
+                <div class="col-md-6">
+                <label class="form-label">Téléphone</label>
+                <input type="tel" class="form-control" placeholder="06 12 34 56 78">
+                </div>
+
+                <!-- Date d'embauche -->
+                <div class="col-md-12">
+                <label class="form-label">Date d'embauche</label>
+                <input type="date" class="form-control">
+                </div>
+            </div>
+            </form>
+        </div>
+
+        <div class="modal-footer border-0">
+            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Annuler</button>
+            <button type="button" class="btn btn-primary rounded-3">Ajouter l'employé</button>
+        </div>
+        </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="demandeCongeModal" tabindex="-1" aria-labelledby="demandeCongeLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-2 shadow-sm rounded-4">
+        <div class="modal-header border-0">
+            <div>
+            <h5 class="modal-title fw-semibold" id="demandeCongeLabel">Nouvelle demande de congé</h5>
+            <small class="text-secondary">Remplissez les informations de la demande</small>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+
+        <div class="modal-body">
+            <form>
+            <div class="row g-3">
+
+                <!-- Employé -->
+                <div class="col-md-12">
+                <label class="form-label">Employé</label>
+                <select class="form-select">
+                    <option selected disabled>Sélectionner un employé</option>
+                    <option>Marie Dupont</option>
+                    <option>Jean Kouadio</option>
+                    <option>Fatou Diarra</option>
+                </select>
+                </div>
+
+                <!-- Type de congé -->
+                <div class="col-md-12">
+                <label class="form-label">Type de congé</label>
+                <select class="form-select">
+                    <option selected disabled>Sélectionner un type</option>
+                    <option>Congé annuel</option>
+                    <option>Congé maladie</option>
+                    <option>Congé maternité/paternité</option>
+                    <option>Autre</option>
+                </select>
+                </div>
+
+                <!-- Date de début -->
+                <div class="col-md-6">
+                <label class="form-label">Date de début</label>
+                <input type="date" class="form-control">
+                </div>
+
+                <!-- Date de fin -->
+                <div class="col-md-6">
+                <label class="form-label">Date de fin</label>
+                <input type="date" class="form-control">
+                </div>
+
+                <!-- Motif -->
+                <div class="col-md-12">
+                <label class="form-label">Motif (optionnel)</label>
+                <textarea class="form-control" rows="3" placeholder="Ex: Voyage familial ou raison médicale..."></textarea>
+                </div>
+
+            </div>
+            </form>
+        </div>
+
+        <div class="modal-footer border-0">
+            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Annuler</button>
+            <button type="button" class="btn btn-primary rounded-3">Soumettre la demande</button>
+        </div>
+        </div>
+    </div>
+  </div>
+
+  <!-- Modifier-produit.component.html -->
+    <div class="modal fade" id="patchProduitModal" tabindex="-1" aria-labelledby="ajouterProduitLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-2 shadow-sm rounded-4">
+        <div class="modal-header border-0">
+            <div>
+            <h5 class="modal-title fw-semibold" id="ajouterProduitLabel">Modifier le produit</h5>
+            <small class="text-secondary">Remplissez les informations du produit</small>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+
+        <div class="modal-body">
+        <form>
+          <div class="row g-3">
+
+            <!-- Prénom -->
+            <div class="col-md-6">
+              <label class="form-label">Prénom</label>
+              <input type="text" class="form-control" value="Marie">
+            </div>
+
+            <!-- Nom -->
+            <div class="col-md-6">
+              <label class="form-label">Nom</label>
+              <input type="text" class="form-control" value="Leblanc">
+            </div>
+
+            <!-- Poste -->
+            <div class="col-md-6">
+              <label class="form-label">Poste</label>
+              <select class="form-select">
+                <option selected>Caissière</option>
+                <option>Magasinier</option>
+                <option>Responsable</option>
+              </select>
+            </div>
+
+            <!-- Département -->
+            <div class="col-md-6">
+              <label class="form-label">Département</label>
+              <select class="form-select">
+                <option selected>Caisse</option>
+                <option>Stock</option>
+                <option>Administration</option>
+              </select>
+            </div>
+
+            <!-- Email -->
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" value="marie.l@supermarche.fr">
+            </div>
+
+            <!-- Téléphone -->
+            <div class="col-md-6">
+              <label class="form-label">Téléphone</label>
+              <input type="tel" class="form-control" value="06 12 34 56 78">
+            </div>
+
+            <!-- Date d'embauche -->
+            <div class="col-md-6">
+              <label class="form-label">Date d'embauche</label>
+              <input type="date" class="form-control" value="2020-03-15">
+            </div>
+
+            <!-- Heures/mois -->
+            <div class="col-md-6">
+              <label class="form-label">Heures / mois</label>
+              <input type="number" class="form-control" value="152">
+            </div>
+
+            <!-- Statut -->
+            <div class="col-md-12">
+              <label class="form-label">Statut</label>
+              <select class="form-select">
+                <option selected>Présent</option>
+                <option>Absent</option>
+                <option>En congé</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+
+        <div class="modal-footer border-0">
+            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Annuler</button>
+            <button type="button" class="btn btn-primary rounded-3">Modifier le produit</button>
+        </div>
+        </div>
+    </div>
+    </div>
+    <!-- Supprimer-produit.component.html -->
+     <div class="modal fade" id="deleteProduitModal" tabindex="-1" aria-labelledby="ajouterProduitLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-2 shadow-sm rounded-4">
+            <div class="modal-header border-0">
+                <div>
+                <h5 class="modal-title fw-semibold" id="ajouterProduitLabel">Supprimer l'employé</h5>
+                <small class="text-secondary">Voulez-vous vraiment supprimer cet employé ?</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger rounded-3">Supprimer l'employé</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>

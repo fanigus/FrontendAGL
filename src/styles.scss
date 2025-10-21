@@ -1,1 +1,140 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global Styles */
+@import "~bootstrap/dist/css/bootstrap.min.css";
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  margin: 0;
+  background-color: #f8f9fa;
+  color: #1f2937;
+  font-size: 14px;
+}
+
+/* Custom PrimeNG Theme Overrides */
+:root {
+  --primary-color: #3b82f6;
+  --primary-hover: #2563eb;
+  --surface-0: #ffffff;
+  --surface-50: #f9fafb;
+  --surface-100: #f3f4f6;
+  --surface-200: #e5e7eb;
+  --text-color: #1f2937;
+  --text-secondary: #6b7280;
+}
+
+/* Utility Classes */
+.text-primary {
+  color: var(--primary-color) !important;
+}
+
+.text-success {
+  color: #10b981 !important;
+}
+
+.text-warning {
+  color: #f59e0b !important;
+}
+
+.text-danger {
+  color: #ef4444 !important;
+}
+
+.text-muted {
+  color: var(--text-secondary) !important;
+}
+
+/* Card Shadows */
+.card-shadow {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* PrimeNG Customizations */
+.p-card {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  border-radius: 0.75rem;
+  border: none;
+}
+
+.p-button {
+  border-radius: 0.5rem;
+  font-weight: 500;
+  padding: 0.625rem 1.25rem;
+}
+
+.p-inputtext {
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+  
+  &:enabled:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+}
+
+.p-datatable {
+  .p-datatable-thead > tr > th {
+    background-color: #f9fafb;
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    border: none;
+    padding: 1rem;
+  }
+
+  .p-datatable-tbody > tr > td {
+    padding: 1rem;
+    border: none;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  .p-datatable-tbody > tr:hover {
+    background-color: #f9fafb;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .header {
+    padding: 0 1rem;
+  }
+
+  .page-content {
+    padding: 1rem;
+  }
+
+  .search-container {
+    max-width: 300px;
+  }
+
+  .user-info {
+    display: none;
+  }
+}

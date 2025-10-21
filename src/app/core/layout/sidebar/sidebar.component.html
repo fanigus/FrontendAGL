@@ -1,0 +1,22 @@
+<aside class="sidebar" [class.hidden]="!visible">
+  <!-- Logo Section -->
+  <div class="sidebar-header">
+    <div class="logo">
+      <h2 class="logo-text">SuperMarché</h2>
+      <p class="logo-subtitle">Gestion complète</p>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <p class="nav-label">Navigation</p>
+    <ul class="nav-menu">
+      <li 
+        *ngFor="let item of menuItems" 
+        class="nav-item"
+        [class.active]="isActive(item.route)"
+        (click)="navigate(item.route)">
+        <i [class]="item.icon"></i>
+        <span class="nav-label">{{ item.label }}</span>
+      </li>
+    </ul>
+  </nav>
+</aside>

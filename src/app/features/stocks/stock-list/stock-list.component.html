@@ -1,0 +1,269 @@
+<div class="stock-container">
+
+  <!-- En-tête -->
+  <div class="stock-header">
+    <div>
+      <h1 class="page-title">Gestion des stocks</h1>
+      <p class="page-subtitle">Suivez et gérez l'inventaire de vos produits</p>
+    </div>
+    <button
+        type="button"  
+      class="btn" data-bs-toggle="modal" data-bs-target="#ajouterProduitModal">
+      <i class="ion ion-md-add"></i>
+      Ajouter un produit
+    </button>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="stats-grid">
+    <p-card *ngFor="let stat of stats" class="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon" [style.background-color]="stat.iconColor + '20'">
+          <i [class]="stat.icon" [style.color]="stat.iconColor"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-title">{{ stat.label }}</span>
+          <h2 class="stat-value">{{ stat.value }}</h2>
+          <div class="stat-subtitle" *ngIf="stat.subtitle">
+            <span>{{ stat.subtitle }}</span>
+          </div>
+        </div>
+      </div>
+    </p-card>
+  </div>
+  <!-- Button trigger modal -->
+  <div class="inventory-container">
+        <!-- Barre de recherche et filtre -->
+        <div class="toolbar">
+            <input
+            type="text"
+            placeholder="Rechercher un produit..."
+            [(ngModel)]="searchTerm"
+            class="search-input"
+            />
+
+            <div class="filter">
+            <select [(ngModel)]="selectedCategory" >
+                <option value="">Toutes catégories</option>
+                <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+            </div>
+        </div>
+
+        <!-- Tableau de produits -->
+        <div class="table-wrapper">
+            <table>
+            <thead>
+                <tr>
+                <th>Nom du produit</th>
+                <th>Catégorie</th>
+                <th>Quantité</th>
+                <th>Seuil</th>
+                <th>Fournisseur</th>
+                <th>Statut</th>
+                <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let product of filteredProducts()">
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>{{ product.threshold }}</td>
+                <td>{{ product.supplier }}</td>
+                <td>
+                    <span
+                    class="status"
+                    [ngClass]="{
+                        'in-stock': product.status === 'En stock',
+                        'low-stock': product.status === 'Stock faible',
+                        critical: product.status === 'Critique'
+                    }"
+                    >
+                    <i
+                        class="pi"
+                        [ngClass]="{
+                        'pi-check-circle': product.status === 'En stock',
+                        'pi-exclamation-circle': product.status === 'Stock faible',
+                        'pi-times-circle': product.status === 'Critique'
+                        }"
+                    ></i>
+                    {{ product.status }}
+                    </span>
+                </td>
+                <td class="actions">
+                    <button class="edit" data-bs-toggle="modal" data-bs-target="#patchProduitModal"><i class="pi pi-pencil"></i></button>
+                    <button class="delete" data-bs-toggle="modal" data-bs-target="#deleteProduitModal"><i class="pi pi-trash"></i></button>
+                </td>
+                </tr>
+            </tbody>
+            </table>
+        </div>
+    </div>
+
+     <!-- ajouter-produit.component.html -->
+    <div class="modal fade" id="ajouterProduitModal" tabindex="-1" aria-labelledby="ajouterProduitLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-2 shadow-sm rounded-4">
+            <div class="modal-header border-0">
+                <div>
+                <h5 class="modal-title fw-semibold" id="ajouterProduitLabel">Ajouter un nouveau produit</h5>
+                <small class="text-secondary">Remplissez les informations du produit</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+
+            <div class="modal-body">
+                <form>
+                <div class="row g-3">
+                    <!-- Nom du produit -->
+                    <div class="col-md-6">
+                    <label class="form-label">Nom du produit</label>
+                    <input type="text" class="form-control" placeholder="Ex: Lait demi-écrémé 1L">
+                    </div>
+
+                    <!-- Catégorie -->
+                    <div class="col-md-6">
+                    <label class="form-label">Catégorie</label>
+                    <select class="form-select">
+                        <option selected disabled>Sélectionner</option>
+                        <option>Boissons</option>
+                        <option>Produits laitiers</option>
+                        <option>Épicerie</option>
+                    </select>
+                    </div>
+
+                    <!-- Quantité initiale -->
+                    <div class="col-md-6">
+                    <label class="form-label">Quantité initiale</label>
+                    <input type="number" class="form-control" value="0">
+                    </div>
+
+                    <!-- Seuil d’alerte -->
+                    <div class="col-md-6">
+                    <label class="form-label">Seuil d’alerte</label>
+                    <input type="number" class="form-control" value="0">
+                    </div>
+
+                    <!-- Fournisseur -->
+                    <div class="col-md-12">
+                    <label class="form-label">Fournisseur</label>
+                    <input type="text" class="form-control" placeholder="Ex: Lactalis">
+                    </div>
+
+                    <!-- Prix unitaire -->
+                    <div class="col-md-6">
+                    <label class="form-label">Prix unitaire (FCFA)</label>
+                    <input type="number" class="form-control" step="0.01" value="0.00">
+                    </div>
+
+                    <!-- Code-barres -->
+                    <div class="col-md-6">
+                    <label class="form-label">Code-barres</label>
+                    <input type="text" class="form-control" placeholder="Ex: 3760123456789">
+                    </div>
+                </div>
+                </form>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary rounded-3">Ajouter le produit</button>
+            </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modifier-produit.component.html -->
+    <div class="modal fade" id="patchProduitModal" tabindex="-1" aria-labelledby="ajouterProduitLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-2 shadow-sm rounded-4">
+        <div class="modal-header border-0">
+            <div>
+            <h5 class="modal-title fw-semibold" id="ajouterProduitLabel">Modifier le produit</h5>
+            <small class="text-secondary">Remplissez les informations du produit</small>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+
+        <div class="modal-body">
+            <form>
+            <div class="row g-3">
+                <!-- Nom du produit -->
+                <div class="col-md-6">
+                <label class="form-label">Nom du produit</label>
+                <input type="text" class="form-control" placeholder="Ex: Lait demi-écrémé 1L">
+                </div>
+
+                <!-- Catégorie -->
+                <div class="col-md-6">
+                <label class="form-label">Catégorie</label>
+                <select class="form-select">
+                    <option selected disabled>Sélectionner</option>
+                    <option>Boissons</option>
+                    <option>Produits laitiers</option>
+                    <option>Épicerie</option>
+                </select>
+                </div>
+
+                <!-- Quantité initiale -->
+                <div class="col-md-6">
+                <label class="form-label">Quantité initiale</label>
+                <input type="number" class="form-control" value="0">
+                </div>
+
+                <!-- Seuil d’alerte -->
+                <div class="col-md-6">
+                <label class="form-label">Seuil d’alerte</label>
+                <input type="number" class="form-control" value="0">
+                </div>
+
+                <!-- Fournisseur -->
+                <div class="col-md-12">
+                <label class="form-label">Fournisseur</label>
+                <input type="text" class="form-control" placeholder="Ex: Lactalis">
+                </div>
+
+                <!-- Prix unitaire -->
+                <div class="col-md-6">
+                <label class="form-label">Prix unitaire (FCFA)</label>
+                <input type="number" class="form-control" step="0.01" value="0.00">
+                </div>
+
+                <!-- Code-barres -->
+                <div class="col-md-6">
+                <label class="form-label">Code-barres</label>
+                <input type="text" class="form-control" placeholder="Ex: 3760123456789">
+                </div>
+            </div>
+            </form>
+        </div>
+
+        <div class="modal-footer border-0">
+            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Annuler</button>
+            <button type="button" class="btn btn-primary rounded-3">Modifier le produit</button>
+        </div>
+        </div>
+    </div>
+    </div>
+    <!-- Supprimer-produit.component.html -->
+     <div class="modal fade" id="deleteProduitModal" tabindex="-1" aria-labelledby="ajouterProduitLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-2 shadow-sm rounded-4">
+            <div class="modal-header border-0">
+                <div>
+                <h5 class="modal-title fw-semibold" id="ajouterProduitLabel">Supprimer le produit</h5>
+                <small class="text-secondary">Voulez-vous vraiment supprimer ce produit ?</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger rounded-3">Supprimer le produit</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>

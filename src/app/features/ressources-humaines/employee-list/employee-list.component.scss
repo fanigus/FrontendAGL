@@ -1,0 +1,484 @@
+.rh-container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+// En-tête
+.rh-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .page-subtitle {
+    font-size: 1rem;
+    color: #6b7280;
+    margin: 0;
+  }
+
+  .header-buttons {
+    display: flex;
+    gap: 1rem;
+  }
+}
+
+// Grille des statistiques
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  ::ng-deep .p-card-body {
+    padding: 1.5rem;
+  }
+
+  ::ng-deep .p-card-content {
+    padding: 0;
+  }
+}
+
+.stat-content {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.stat-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    font-size: 1.5rem;
+  }
+}
+
+.stat-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  .stat-title {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+  }
+
+  .stat-value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .stat-subtitle {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+  }
+}
+
+// Grille départements et congés
+.departments-conges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.departments-card,
+.conges-card {
+  ::ng-deep .p-card-header {
+    padding: 1.5rem 1.5rem 1rem 1.5rem;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  ::ng-deep .p-card-body {
+    padding: 0;
+  }
+
+  ::ng-deep .p-card-content {
+    padding: 0;
+  }
+}
+
+.card-header {
+  .card-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0;
+  }
+}
+
+// Liste des départements
+.departments-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.department-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.875rem 1.5rem;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: #f9fafb;
+  }
+
+  &.active {
+    background-color: #eff6ff;
+    border-left: 3px solid #3b82f6;
+  }
+}
+
+.department-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  i {
+    font-size: 1.25rem;
+  }
+}
+
+.department-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+
+  .department-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #1f2937;
+  }
+
+  .department-responsable {
+    font-size: 0.75rem;
+    color: #6b7280;
+  }
+}
+
+.department-count {
+  ::ng-deep .p-chip {
+    background-color: #f3f4f6;
+    color: #6b7280;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+// Liste des congés
+.conges-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.conge-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #f3f4f6;
+  gap: 1rem;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: #f9fafb;
+  }
+}
+
+.conge-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.conge-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .conge-employe {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #1f2937;
+  }
+}
+
+.conge-dates {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.conge-motif {
+  font-size: 0.75rem;
+  color: #6b7280;
+  font-style: italic;
+}
+
+.conge-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.no-requests {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+
+  p {
+    color: #6b7280;
+    margin-top: 0.5rem;
+  }
+}
+
+// Carte des employés
+.employees-card {
+  ::ng-deep .p-card-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  ::ng-deep .p-card-body {
+    padding: 1.5rem;
+  }
+
+  ::ng-deep .p-card-content {
+    padding: 0;
+  }
+}
+
+.card-header-with-search {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  .card-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0 0 0.25rem 0;
+  }
+
+  .card-subtitle {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin: 0;
+  }
+}
+
+.header-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.search-input {
+  input {
+    width: 300px;
+  }
+}
+
+// Tableau des employés
+.employee-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.employee-name {
+  display: flex;
+  flex-direction: column;
+
+  .name {
+    font-weight: 500;
+    color: #1f2937;
+  }
+}
+
+.email-link,
+.phone-link {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: #3b82f6;
+  text-decoration: none;
+  font-size: 0.875rem;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  i {
+    font-size: 0.875rem;
+  }
+}
+
+.hours-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  background-color: #eff6ff;
+  color: #3b82f6;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.text-center {
+  text-align: center;
+  padding: 2rem;
+  color: #6b7280;
+}
+
+// Dialog formulaire
+.employee-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+  }
+
+  input,
+  ::ng-deep .p-dropdown,
+  ::ng-deep .p-calendar {
+    width: 100%;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .departments-conges-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rh-header {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .header-buttons {
+      width: 100%;
+      flex-direction: column;
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+
+  .card-header-with-search {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .search-input input {
+    width: 100%;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-cell {
+    flex-direction: row;
+  }
+}
+
+// Scrollbar styling
+.departments-list::-webkit-scrollbar,
+.conges-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.departments-list::-webkit-scrollbar-track,
+.conges-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.departments-list::-webkit-scrollbar-thumb,
+.conges-list::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+
+.departments-list::-webkit-scrollbar-thumb:hover,
+.conges-list::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+// Type tag custom
+.type-tag {
+  ::ng-deep .p-tag {
+    font-size: 0.75rem;
+  }
+}
